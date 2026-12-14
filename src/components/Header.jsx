@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { navLinks, profile } from '../data'
+import { useAuth } from '../auth/AuthContext'
 import Icon from './Icon'
 
 export default function Header() {
   const [open, setOpen] = useState(false)
+  const { user, isAuthenticated, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    setOpen(false)
+    navigate('/')
+  }
 
   useEffect(() => {
     document.body.classList.toggle('overflow-hidden', open)
@@ -60,6 +69,31 @@ export default function Header() {
           ))}
         </nav>
 
+        {isAuthenticated ? (
+          <div className="hidden items-center gap-2 md:flex">
+            <span className="flex min-w-0 items-center gap-1.5 text-sm text-on-surface-variant">
+              <Icon name="account_circle" className="text-[20px] text-primary" />
+              <span className="max-w-[9rem] truncate">{user.name}</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/50 bg-surface-container-low px-3 py-1.5 text-sm text-on-surface transition hover:bg-surface-container"
+            >
+              <Icon name="logout" className="text-[17px]" />
+              გასვლა
+            </button>
+          </div>
+        ) : (
+          <Link
+            to="/login"
+            className="hidden items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-sm font-medium text-on-primary shadow-sm transition hover:bg-primary md:inline-flex"
+          >
+            <Icon name="login" className="text-[18px]" />
+            შესვლა
+          </Link>
+        )}
+
         <button
           type="button"
           className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant/50 bg-surface-container-low text-on-surface md:hidden"
@@ -98,6 +132,33 @@ export default function Header() {
                 {link.label}
               </NavLink>
             ))}
+            <div className="mt-2 border-t border-outline-variant/40 pt-3">
+              {isAuthenticated ? (
+                <>
+                  <p className="flex items-center gap-2 px-4 pb-2 text-sm text-on-surface-variant">
+                    <Icon name="account_circle" className="text-[20px] text-primary" />
+                    <span className="truncate">{user.name}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface"
+                  >
+                    <Icon name="logout" className="text-[20px]" />
+                    გასვლა
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-3 font-medium text-on-primary"
+                >
+                  <Icon name="login" className="text-[20px]" />
+                  შესვლა
+                </Link>
+              )}
+            </div>
           </nav>
         </div>
       )}

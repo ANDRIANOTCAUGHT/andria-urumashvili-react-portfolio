@@ -62,7 +62,7 @@ export default function UsersPage() {
             >
               GET /api/users
             </a>{' '}
-            axios-ის მეშვეობით.
+            axios-ით, JWT ტოკენით.
           </>
         }
         right={
