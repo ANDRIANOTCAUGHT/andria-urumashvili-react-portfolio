@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import axios from 'axios'
 import Icon from '../components/Icon'
 import SectionHeading from '../components/SectionHeading'
 import UserCard from '../components/UserCard'
+import { getUsers } from '../api/users'
+import { API_URL } from '../api/client'
 
-const USERS_URL = 'https://jsonplaceholder.typicode.com/users'
+const USERS_ENDPOINT = `${API_URL}/api/users`
 
 export default function UsersPage() {
   const [users, setUsers] = useState([])
@@ -19,14 +22,12 @@ export default function UsersPage() {
       setStatus('loading')
       setError('')
       try {
-        const res = await fetch(USERS_URL, { signal: controller.signal })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const data = await res.json()
-        setUsers(Array.isArray(data) ? data : [])
+        const data = await getUsers({ signal: controller.signal })
+        setUsers(data)
         setStatus('success')
       } catch (err) {
-        if (err.name === 'AbortError') return
-        setError('მონაცემების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ ინტერნეტი.')
+        if (axios.isCancel(err)) return
+        setError(err.userMessage ?? 'მონაცემების ჩატვირთვა ვერ მოხერხდა.')
         setStatus('error')
       }
     }
@@ -48,20 +49,20 @@ export default function UsersPage() {
   return (
     <div className="mx-auto max-w-[1140px] px-5 py-12 md:px-8 md:py-16">
       <SectionHeading
-        eyebrow="API // JSONPlaceholder"
+        eyebrow="API // Express + Axios"
         title="თანამშრომლები"
         subtitle={
           <>
-            სია იტვირთება{' '}
+            სია იტვირთება ჩემი ბექენდიდან —{' '}
             <a
-              href={USERS_URL}
+              href={USERS_ENDPOINT}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-primary underline decoration-primary/30 underline-offset-2"
             >
-              GET /users
+              GET /api/users
             </a>{' '}
-            მისამართიდან.
+            axios-ის მეშვეობით.
           </>
         }
         right={

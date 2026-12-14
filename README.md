@@ -14,13 +14,21 @@
 |---|---|---|
 | `/` | `HomePage` | Hero, პროექტები, უნარები, კონტაქტი |
 | `/about` | `AboutPage` | ბიო, პრინციპები, უნარები |
-| `/users` | `UsersPage` | JSONPlaceholder API + ძებნა |
+| `/users` | `UsersPage` | Express API (`/api/users`) + axios + ძებნა |
 | `*` | `NotFoundPage` | 404 |
 
-## API
+## API (ბექენდი: portfolio-api)
 
-`GET https://jsonplaceholder.typicode.com/users` — თანამშრომლების სია.  
+`GET http://localhost:3000/api/users` — მომხმარებლების სია ჩემი Express სერვერიდან, axios-ით.
+
 `UsersPage`-ზე მუშაობს ძებნა სახელით, username-ით, ელფოსტით, კომპანიითა და ქალაქით; ასევე loading / error / empty მდგომარეობები და retry.
+
+- `src/api/client.js` — axios ინსტანსი (`baseURL`, timeout, error interceptor)
+- `src/api/users.js` — `getUsers()`
+- მისამართი იცვლება `.env`-ით: `VITE_API_URL=http://localhost:3000`
+- CORS სერვერზე მოწესრიგებულია (`Access-Control-Allow-Origin`, preflight `OPTIONS` → 204)
+
+**ბექენდის რეპოზიტორია:** https://github.com/ANDRIANOTCAUGHT/andria-urumashvili-portfolio-api
 
 ## კომპონენტები
 
@@ -38,6 +46,8 @@ npm run dev
 ```
 
 http://localhost:5173/
+
+> `/users` გვერდისთვის საჭიროა ბექენდი: https://github.com/ANDRIANOTCAUGHT/andria-urumashvili-portfolio-api — `npm start` (http://localhost:3000). საჭიროებისას დააყენეთ `VITE_API_URL` `.env`-ში.
 
 ```bash
 npm run build
